@@ -1,0 +1,43 @@
+# Archivos de log
+*.log
+email-service.log
+
+# Archivos temporales
+/tmp/
+temp/
+*.tmp
+
+# Archivos de configuración sensibles
+config.php
+.env
+*.env
+
+# Archivos de certificados
+*.p12
+*.pfx
+*.crt
+*.key
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos de PHP
+vendor/
+composer.lock
+
+# Archivos de backup
+*.bak
+*.backup
+
+# Archivos de rate limiting
+rate_limit_*.json
+
+# Archivos de upload temporal
+email_uploads/

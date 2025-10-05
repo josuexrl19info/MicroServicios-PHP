@@ -1,0 +1,26 @@
+name: xml-signing-service
+services:
+- name: api
+  source_dir: /
+  github:
+    repo: tu-usuario/tu-repositorio
+    branch: main
+  run_command: php -S 0.0.0.0:$PORT php-signing-service-secure.php
+  environment_slug: php
+  instance_count: 1
+  instance_size_slug: basic-xxs
+  http_port: 8080
+  routes:
+  - path: /
+  health_check:
+    http_path: /php-signing-service-secure.php
+    initial_delay_seconds: 10
+    period_seconds: 10
+    timeout_seconds: 5
+    success_threshold: 1
+    failure_threshold: 3
+  envs:
+  - key: APP_ENV
+    value: production
+  - key: LOG_LEVEL
+    value: info

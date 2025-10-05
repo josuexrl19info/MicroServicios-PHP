@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INNOVA SMART CR - Envío de Emails con Archivos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .file-upload {
+            border: 2px dashed #e1e8ed;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+        }
+        
+        .file-upload.dragover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .file-upload-icon {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .file-list {
+            margin-top: 20px;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .file-icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        
+        .file-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e8ed;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .templates {
+            margin-bottom: 30px;
+        }
+        
+        .template-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .template-btn {
+            background: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .template-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .template-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 INNOVA SMART CR</h1>
+            <p>Envío de Emails con Archivos</p>
+        </div>
+        
+        <div class="content">
+            <form id="formulario-completo">
+                <div class="form-group">
+                    <label for="email-to">📧 Email de Destino:</label>
+                    <input type="email" id="email-to" required placeholder="cliente@ejemplo.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email-subject">📝 Asunto:</label>
+                    <input type="text" id="email-subject" required placeholder="Asunto del email">
+                </div>
+                
+                <div class="form-group">
+                    <label>📄 Plantillas:</label>
+                    <div class="template-buttons">
+                        <button type="button" class="template-btn" data-template="factura">📋 Factura</button>
+                        <button type="button" class="template-btn" data-template="notificacion">🔔 Notificación</button>
+                        <button type="button" class="template-btn" data-template="personalizado">✏️ Personalizado</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email-message">💬 Mensaje:</label>
+                    <textarea id="email-message" required placeholder="Escriba su mensaje aquí..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>📁 Archivos Adjuntos:</label>
+                    <div class="file-upload" id="file-upload-area">
+                        <div class="file-upload-icon">📁</div>
+                        <p>Arrastra archivos aquí o <strong>haz clic para seleccionar</strong></p>
+                        <p><small>Tipos permitidos: PDF, XML, HTML, TXT (máx. 10MB cada uno)</small></p>
+                        <input type="file" id="archivos" multiple accept=".pdf,.xml,.html,.txt">
+                    </div>
+                    <div class="file-list" id="file-list"></div>
+                </div>
+                
+                <div class="progress-bar" id="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                
+                <button type="submit" class="btn" id="submit-btn">
+                    🚀 Enviar Email
+                </button>
+            </form>
+            
+            <div class="result" id="resultado-completo"></div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-files">0</div>
+                    <div class="stat-label">Archivos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-size">0 MB</div>
+                    <div class="stat-label">Tamaño Total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="emails-sent">0</div>
+                    <div class="stat-label">Emails Enviados</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración
+        const API_BASE_URL = 'http://localhost:8000';
+        const API_KEY = 'tu-api-key-super-secreta-123';
+        
+        // Variables globales
+        let selectedFiles = [];
+        let emailsSent = 0;
+        
+        // Plantillas de mensajes
+        const templates = {
+            factura: `
+                <h2>Estimado Cliente,</h2>
+                <p>Le informamos que su factura electrónica ha sido generada y firmada exitosamente.</p>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <h3>📋 Detalles de la Factura:</h3>
+                    <ul>
+                        <li><strong>Número:</strong> 000010000000001</li>
+                        <li><strong>Fecha:</strong> 5 de Octubre, 2025</li>
+                        <li><strong>Monto Total:</strong> ₡113,000.00</li>
+                        <li><strong>Estado:</strong> Firmada y lista para envío a Hacienda</li>
+                    </ul>
+                </div>
+                
+                <p>Su factura ha sido procesada correctamente y está lista para ser enviada a la Dirección General de Tributación.</p>
+                
+                <p>Si tiene alguna consulta, no dude en contactarnos.</p>
+                
+                <p>Saludos cordiales,<br>
+                <strong>Equipo de INNOVA SMART CR</strong></p>
+            `,
+            notificacion: `
+                <h2>Notificación Importante</h2>
+                <p>Le informamos sobre una actualización importante en su cuenta.</p>
+                
+                <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #ffc107;">
+                    <h3>⚠️ Acción Requerida</h3>
+                    <p>Por favor revise los documentos adjuntos y tome las acciones necesarias.</p>
+                </div>
+                
+                <p>Gracias por su atención.</p>
+                
+                <p>Saludos,<br>
+                <strong>Equipo de INNOVA SMART CR</strong></p>
+            `,
+            personalizado: ''
+        };
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            setupFileUpload();
+            setupTemplates();
+            setupForm();
+        });
+        
+        // Configurar subida de archivos
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('file-upload-area');
+            const fileInput = document.getElementById('archivos');
+            const fileList = document.getElementById('file-list');
+            
+            // Click para seleccionar archivos
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+            
+            // Selección de archivos
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+        
+        // Manejar archivos seleccionados
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (isValidFile(file)) {
+                    selectedFiles.push(file);
+                } else {
+                    alert(`Archivo no válido: ${file.name}\nTipos permitidos: PDF, XML, HTML, TXT`);
+                }
+            });
+            updateFileList();
+            updateStats();
+        }
+        
+        // Validar archivo
+        function isValidFile(file) {
+            const allowedTypes = ['application/pdf', 'application/xml', 'text/xml', 'text/html', 'text/plain'];
+            const allowedExtensions = ['.pdf', '.xml', '.html', '.txt'];
+            const extension = '.' + file.name.split('.').pop().toLowerCase();
+            
+            return allowedTypes.includes(file.type) || allowedExtensions.includes(extension);
+        }
+        
+        // Actualizar lista de archivos
+        function updateFileList() {
+            const fileList = document.getElementById('file-list');
+            fileList.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <span class="file-icon">${getFileIcon(file.type)}</span>
+                        <span>${file.name} (${formatFileSize(file.size)})</span>
+                    </div>
+                    <button type="button" class="file-remove" onclick="removeFile(${index})">✕</button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+        
+        // Obtener icono de archivo
+        function getFileIcon(type) {
+            if (type.includes('pdf')) return '📄';
+            if (type.includes('xml')) return '📋';
+            if (type.includes('html')) return '🌐';
+            return '📄';
+        }
+        
+        // Formatear tamaño de archivo
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Remover archivo
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+            updateStats();
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            document.getElementById('total-files').textContent = selectedFiles.length;
+            
+            const totalSize = selectedFiles.reduce((sum, file) => sum + file.size, 0);
+            document.getElementById('total-size').textContent = formatFileSize(totalSize);
+        }
+        
+        // Configurar plantillas
+        function setupTemplates() {
+            const templateButtons = document.querySelectorAll('.template-btn');
+            const messageTextarea = document.getElementById('email-message');
+            
+            templateButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remover clase active de todos
+                    templateButtons.forEach(b => b.classList.remove('active'));
+                    // Agregar clase active al seleccionado
+                    btn.classList.add('active');
+                    
+                    // Cargar plantilla
+                    const template = templates[btn.dataset.template];
+                    if (template) {
+                        messageTextarea.value = template;
+                    }
+                });
+            });
+        }
+        
+        // Configurar formulario
+        function setupForm() {
+            const form = document.getElementById('formulario-completo');
+            const submitBtn = document.getElementById('submit-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const progressFill = document.getElementById('progress-fill');
+            const resultado = document.getElementById('resultado-completo');
+            
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                try {
+                    // Validar
+                    if (selectedFiles.length === 0) {
+                        throw new Error('Seleccione al menos un archivo');
+                    }
+                    
+                    // Deshabilitar botón y mostrar progreso
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '⏳ Enviando...';
+                    progressBar.style.display = 'block';
+                    progressFill.style.width = '0%';
+                    
+                    // Obtener datos del formulario
+                    const to = document.getElementById('email-to').value;
+                    const subject = document.getElementById('email-subject').value;
+                    const message = document.getElementById('email-message').value;
+                    
+                    // Subir archivos
+                    progressFill.style.width = '30%';
+                    const uploadedFiles = await subirArchivos(selectedFiles);
+                    
+                    // Enviar email
+                    progressFill.style.width = '70%';
+                    const resultado = await enviarEmailConArchivos(to, subject, message, uploadedFiles);
+                    
+                    // Completar
+                    progressFill.style.width = '100%';
+                    emailsSent++;
+                    updateStats();
+                    
+                    // Mostrar resultado
+                    mostrarResultado('success', `
+                        <h3>✅ Email Enviado Exitosamente</h3>
+                        <p><strong>Message ID:</strong> ${resultado.message_id}</p>
+                        <p><strong>Timestamp:</strong> ${resultado.timestamp}</p>
+                        <p><strong>Archivos adjuntos:</strong> ${uploadedFiles.length}</p>
+                        <p><strong>Emails restantes:</strong> ${resultado.rate_limit_remaining}</p>
+                    `);
+                    
+                } catch (error) {
+                    mostrarResultado('error', `
+                        <h3>❌ Error</h3>
+                        <p>${error.message}</p>
+                    `);
+                } finally {
+                    // Restaurar botón
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '🚀 Enviar Email';
+                    progressBar.style.display = 'none';
+                }
+            });
+        }
+        
+        // Mostrar resultado
+        function mostrarResultado(type, message) {
+            const resultado = document.getElementById('resultado-completo');
+            resultado.className = `result ${type}`;
+            resultado.innerHTML = message;
+            resultado.style.display = 'block';
+        }
+        
+        // Función para subir archivos
+        async function subirArchivos(files) {
+            const filesData = [];
+            
+            for (const file of files) {
+                const base64Content = await fileToBase64(file);
+                filesData.push({
+                    filename: file.name,
+                    content: base64Content,
+                    mime_type: file.type
+                });
+            }
+            
+            const response = await fetch(`${API_BASE_URL}/upload`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': API_KEY
+                },
+                body: JSON.stringify({
+                    files: filesData
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}: ${data.error}`);
+            }
+            
+            if (!data.success) {
+                throw new Error(data.error || 'Error desconocido');
+            }
+            
+            return data.uploaded_files;
+        }
+        
+        // Función para enviar email
+        async function enviarEmailConArchivos(to, subject, message, uploadedFiles) {
+            const response = await fetch(`${API_BASE_URL}/email`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': API_KEY
+                },
+                body: JSON.stringify({
+                    to: to,
+                    subject: subject,
+                    message: message,
+                    is_html: true,
+                    uploaded_files: uploadedFiles
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}: ${data.error}`);
+            }
+            
+            if (!data.success) {
+                throw new Error(data.error || 'Error desconocido');
+            }
+            
+            return data;
+        }
+        
+        // Convertir archivo a Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            document.getElementById('emails-sent').textContent = emailsSent;
+        }
+    </script>
+</body>
+</html>

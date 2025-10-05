@@ -1,0 +1,11 @@
+{
+    "name": "php-signed/xml-signer",
+    "description": "Microservicio para firmar XML con certificados P12 para Hacienda Costa Rica",
+    "type": "project",
+    "require": {
+        "php": ">=8.0"
+    },
+    "scripts": {
+        "start": "php -S 0.0.0.0:$PORT php-signing-service-secure.php"
+    }
+}

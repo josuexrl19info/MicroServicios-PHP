@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INNOVA SMART CR - Envío de Email</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .file-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .file-input {
+            border: 2px dashed #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-input:hover {
+            border-color: #667eea;
+        }
+        
+        .file-input input[type="file"] {
+            display: none;
+        }
+        
+        .file-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 INNOVA SMART CR</h1>
+            <p>Envío de Email con Archivos</p>
+        </div>
+        
+        <div class="content">
+            <form id="formulario-email">
+                <div class="form-group">
+                    <label for="email-to">📧 Email de Destino:</label>
+                    <input type="email" id="email-to" required placeholder="cliente@ejemplo.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email-subject">📝 Asunto:</label>
+                    <input type="text" id="email-subject" required placeholder="Asunto del email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email-message">💬 Mensaje HTML:</label>
+                    <textarea id="email-message" required placeholder="Escriba su mensaje HTML aquí..."><h1>Estimado Cliente,</h1>
+<p>Le informamos que su factura electrónica ha sido generada y firmada exitosamente.</p>
+
+<h3>Detalles de la Factura:</h3>
+<ul>
+    <li><strong>Número:</strong> 000010000000001</li>
+    <li><strong>Fecha:</strong> 5 de Octubre, 2025</li>
+    <li><strong>Monto Total:</strong> ₡113,000.00</li>
+    <li><strong>Estado:</strong> Firmada y lista para envío a Hacienda</li>
+</ul>
+
+<p>Si tiene alguna consulta, no dude en contactarnos.</p>
+
+<p>Saludos cordiales,<br>
+<strong>Equipo de INNOVA SMART CR</strong></p></textarea>
+                </div>
+                
+                <div class="file-group">
+                    <div class="file-input" onclick="document.getElementById('pdf-file').click()">
+                        <div class="file-icon">📄</div>
+                        <p><strong>PDF</strong></p>
+                        <p><small>Hacer clic para seleccionar</small></p>
+                        <input type="file" id="pdf-file" accept=".pdf">
+                        <div id="pdf-name"></div>
+                    </div>
+                    
+                    <div class="file-input" onclick="document.getElementById('xml1-file').click()">
+                        <div class="file-icon">📋</div>
+                        <p><strong>XML 1</strong></p>
+                        <p><small>Hacer clic para seleccionar</small></p>
+                        <input type="file" id="xml1-file" accept=".xml">
+                        <div id="xml1-name"></div>
+                    </div>
+                    
+                    <div class="file-input" onclick="document.getElementById('xml2-file').click()">
+                        <div class="file-icon">📋</div>
+                        <p><strong>XML 2</strong></p>
+                        <p><small>Hacer clic para seleccionar</small></p>
+                        <input type="file" id="xml2-file" accept=".xml">
+                        <div id="xml1-name"></div>
+                    </div>
+                    
+                    <div class="file-input" style="grid-column: 1 / -1;">
+                        <div class="file-icon">ℹ️</div>
+                        <p><strong>Información</strong></p>
+                        <p><small>Los archivos son opcionales. Si no selecciona archivos, solo se enviará el mensaje HTML.</small></p>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Enviando email...</p>
+                </div>
+                
+                <button type="submit" class="btn" id="submit-btn">
+                    🚀 Enviar Email
+                </button>
+            </form>
+            
+            <div class="result" id="resultado"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración
+        const API_BASE_URL = 'http://localhost:8000';
+        const API_KEY = 'tu-api-key-super-secreta-123';
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            setupForm();
+            setupFileInputs();
+        });
+        
+        // Configurar formulario
+        function setupForm() {
+            const form = document.getElementById('formulario-email');
+            const submitBtn = document.getElementById('submit-btn');
+            const loading = document.getElementById('loading');
+            const resultado = document.getElementById('resultado');
+            
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                try {
+                    // Validar
+                    const to = document.getElementById('email-to').value;
+                    const subject = document.getElementById('email-subject').value;
+                    const message = document.getElementById('email-message').value;
+                    
+                    if (!to || !subject || !message) {
+                        throw new Error('Por favor complete todos los campos requeridos');
+                    }
+                    
+                    // Deshabilitar botón y mostrar loading
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '⏳ Enviando...';
+                    loading.style.display = 'block';
+                    
+                    // Preparar datos del email
+                    const emailData = {
+                        to: to,
+                        subject: subject,
+                        message: message
+                    };
+                    
+                    // Agregar archivos si están seleccionados
+                    const pdfFile = document.getElementById('pdf-file').files[0];
+                    const xml1File = document.getElementById('xml1-file').files[0];
+                    const xml2File = document.getElementById('xml2-file').files[0];
+                    
+                    if (pdfFile) {
+                        emailData.pdf_base64 = await fileToBase64(pdfFile);
+                        emailData.pdf_filename = pdfFile.name;
+                    }
+                    
+                    if (xml1File) {
+                        emailData.xml1_base64 = await fileToBase64(xml1File);
+                        emailData.xml1_filename = xml1File.name;
+                    }
+                    
+                    if (xml2File) {
+                        emailData.xml2_base64 = await fileToBase64(xml2File);
+                        emailData.xml2_filename = xml2File.name;
+                    }
+                    
+                    // Enviar email
+                    const resultado = await enviarEmailConArchivos(emailData);
+                    
+                    // Mostrar resultado exitoso
+                    mostrarResultado('success', `
+                        <h3>✅ Email Enviado Exitosamente</h3>
+                        <p><strong>Message ID:</strong> ${resultado.message_id}</p>
+                        <p><strong>Timestamp:</strong> ${resultado.timestamp}</p>
+                        <p><strong>Emails restantes:</strong> ${resultado.rate_limit_remaining}</p>
+                    `);
+                    
+                } catch (error) {
+                    mostrarResultado('error', `
+                        <h3>❌ Error</h3>
+                        <p>${error.message}</p>
+                    `);
+                } finally {
+                    // Restaurar botón
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '🚀 Enviar Email';
+                    loading.style.display = 'none';
+                }
+            });
+        }
+        
+        // Configurar inputs de archivos
+        function setupFileInputs() {
+            const pdfInput = document.getElementById('pdf-file');
+            const xml1Input = document.getElementById('xml1-file');
+            const xml2Input = document.getElementById('xml2-file');
+            
+            pdfInput.addEventListener('change', (e) => {
+                const fileName = e.target.files[0]?.name || '';
+                document.getElementById('pdf-name').textContent = fileName;
+            });
+            
+            xml1Input.addEventListener('change', (e) => {
+                const fileName = e.target.files[0]?.name || '';
+                document.getElementById('xml1-name').textContent = fileName;
+            });
+            
+            xml2Input.addEventListener('change', (e) => {
+                const fileName = e.target.files[0]?.name || '';
+                document.getElementById('xml2-name').textContent = fileName;
+            });
+        }
+        
+        // Función para enviar email
+        async function enviarEmailConArchivos(emailData) {
+            const response = await fetch(`${API_BASE_URL}/email`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': API_KEY
+                },
+                body: JSON.stringify(emailData)
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}: ${data.error}`);
+            }
+            
+            if (!data.success) {
+                throw new Error(data.error || 'Error desconocido');
+            }
+            
+            return data;
+        }
+        
+        // Convertir archivo a Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+        
+        // Mostrar resultado
+        function mostrarResultado(type, message) {
+            const resultado = document.getElementById('resultado');
+            resultado.className = `result ${type}`;
+            resultado.innerHTML = message;
+            resultado.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
