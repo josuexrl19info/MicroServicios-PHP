@@ -75,6 +75,7 @@ switch ($path) {
                 <li><code>subject</code> - Asunto del email</li>
                 <li><code>message</code> - Mensaje del email (HTML por defecto)</li>
                 <li><code>is_html</code> - Si el mensaje es HTML (opcional, default: true)</li>
+                <li><code>bcc</code> - Copia oculta: string (un email) o array de emails (opcional)</li>
             </ul>
             <h3>Archivos Adjuntos (opcionales):</h3>
             <ul>
