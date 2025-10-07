@@ -6,6 +6,7 @@ ini_set('memory_limit', '256M');
 // Deshabilitar display de errores para evitar HTML en respuestas JSON
 ini_set('display_errors', 0);
 ini_set('log_errors', 1);
+ini_set('error_log', __DIR__ . '/xml-signing-service.log');
 
 // Incluir desencriptador de contraseñas
 require_once __DIR__ . '/decrypt-password.php';
@@ -13,8 +14,7 @@ require_once __DIR__ . '/decrypt-password.php';
 // Configuración de seguridad
 $config = [
     'api_keys' => [
-        'tu-api-key-super-secreta-123',
-        'otra-api-key-para-desarrollo-456'
+        'ae2cda74a93f34fc9093ea31358ba5b500d43a82ff1fc7a1bae1604e835105d2'
     ],
     'allowed_ips' => [
         // Agrega aquí las IPs permitidas, o deja vacío para permitir todas
@@ -70,14 +70,32 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Verificar API Key
+// Verificar API Key (soportar múltiples métodos de envío)
 $api_key = $_SERVER['HTTP_X_API_KEY'] ?? '';
+
+// Si no hay X-API-Key, buscar en Authorization Bearer
+if (empty($api_key) && isset($_SERVER['HTTP_AUTHORIZATION'])) {
+    if (preg_match('/Bearer\s(\S+)/', $_SERVER['HTTP_AUTHORIZATION'], $matches)) {
+        $api_key = $matches[1];
+    }
+}
+
+// Logs para debugging
+error_log("=== XML Signing Request ===");
+error_log("Auth header: " . (isset($_SERVER['HTTP_AUTHORIZATION']) ? $_SERVER['HTTP_AUTHORIZATION'] : "absent"));
+error_log("X-API-Key header: " . (isset($_SERVER['HTTP_X_API_KEY']) ? substr($_SERVER['HTTP_X_API_KEY'], 0, 12) . '...' : "(none)"));
+error_log("API Key usada: " . (empty($api_key) ? "(none)" : substr($api_key, 0, 12) . "..."));
+error_log("API Keys configuradas: " . count($config['api_keys']));
+
 if (!in_array($api_key, $config['api_keys'])) {
+    error_log("❌ API Key RECHAZADA - No coincide con ninguna configurada");
     http_response_code(401);
     header('Content-Type: application/json');
     echo json_encode(['error' => 'API Key inválida o faltante']);
     exit;
 }
+
+error_log("✅ API Key ACEPTADA");
 
 // Verificar IP (si está configurada)
 if (!empty($config['allowed_ips'])) {
